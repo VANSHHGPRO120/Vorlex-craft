@@ -44,6 +44,7 @@ async function start(){
   renderer.domElement.addEventListener("dblclick",()=>interact(true));
   $("break-button")?.addEventListener("click",()=>interact(false));
   $("place-button")?.addEventListener("click",()=>interact(true));
+  $("water-button")?.addEventListener("click",()=>{const hit=world.raycast(camera);if(hit){const p=hit.place;if(!world.getBlock(p.x,p.y,p.z)){world.water.set(`${p.x},${p.y},${p.z}`,"water");world.rebuildAt(p.x,p.z)}}});
   $("save-button")?.addEventListener("click",()=>{localStorage.setItem(saveKey,JSON.stringify(world.save()));$("save-button").textContent="SAVED";setTimeout(()=>$("save-button").textContent="SAVE",1200)});
   $("load-button")?.addEventListener("click",()=>{try{const d=JSON.parse(localStorage.getItem(saveKey)||"null");if(d)world.load(d)}catch(e){console.warn(e)}});
   loading.classList.add("hidden");hud.classList.remove("hidden");$("crosshair").classList.remove("hidden");$("hint").classList.remove("hidden");$("touch-controls").classList.remove("hidden");
