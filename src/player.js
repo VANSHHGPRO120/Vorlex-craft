@@ -6,7 +6,7 @@ export class Player {
     this.position=new THREE.Vector3(0,world.getSpawnHeight(),0);
     this.velocity=new THREE.Vector3();this.keys=new Set();this.touch=new Set();
     this.yaw=0;this.pitch=-.22;this.onGround=false;
-    this.health=100;this.hunger=100;this.water=100;this.elapsed=0;
+    this.health=100;this.hunger=100;this.water=100;this.elapsed=0;this.dead=false;
     this.bindInput();this.camera.position.copy(this.position);this.camera.rotation.order="YXZ";
   }
   bindInput() {
@@ -56,11 +56,15 @@ export class Player {
     this.position.x+=this.velocity.x*dt;this.position.z+=this.velocity.z*dt;this.position.y+=this.velocity.y*dt;
     const ground=this.world.getGroundHeight(this.position.x,this.position.z);
     if(this.position.y<=ground){this.position.y=ground;this.velocity.y=0;this.onGround=true}
-    this.position.y=Math.max(this.position.y,-12);
+    if(this.position.y < -12) this.position.y=this.world.getGroundHeight(this.position.x,this.position.z);
     this.elapsed+=dt;
     if(this.elapsed>=7){this.elapsed=0;this.hunger=Math.max(0,this.hunger-.18);this.water=Math.max(0,this.water-.32);
       if(this.hunger===0||this.water===0)this.health=Math.max(0,this.health-.5);
+      if(this.health<=0) this.dead=true;
     }
     this.camera.position.copy(this.position);this.camera.rotation.set(this.pitch,this.yaw,0);
   }
+  save(){return {x:this.position.x,y:this.position.y,z:this.position.z,yaw:this.yaw,pitch:this.pitch,health:this.health,hunger:this.hunger,water:this.water};}
+  load(data){if(!data)return;this.position.set(Number(data.x)||0,Number(data.y)||this.world.getSpawnHeight(),Number(data.z)||0);this.yaw=Number(data.yaw)||0;this.pitch=Number(data.pitch)||-.22;this.health=THREE.MathUtils.clamp(Number(data.health)||100,0,100);this.hunger=THREE.MathUtils.clamp(Number(data.hunger)||100,0,100);this.water=THREE.MathUtils.clamp(Number(data.water)||100,0,100);this.dead=this.health<=0;this.velocity.set(0,0,0);}
+  respawn(){this.position.set(0,this.world.getSpawnHeight(),0);this.velocity.set(0,0,0);this.health=100;this.hunger=100;this.water=100;this.dead=false;this.yaw=0;this.pitch=-.22;}
 }
