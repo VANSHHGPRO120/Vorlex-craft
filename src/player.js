@@ -43,6 +43,7 @@ export class Player {
   }
   look(dx,dy){this.yaw-=dx;this.pitch=THREE.MathUtils.clamp(this.pitch-dy,-1.1,.65)}
   update(dt) {
+    if(this.dead){this.camera.position.copy(this.position);this.camera.rotation.set(this.pitch,this.yaw,0);return;}
     const f=this.keys.has("KeyW")||this.keys.has("ArrowUp")||this.touch.has("forward");
     const b=this.keys.has("KeyS")||this.keys.has("ArrowDown")||this.touch.has("back");
     const l=this.keys.has("KeyA")||this.keys.has("ArrowLeft")||this.touch.has("left");
