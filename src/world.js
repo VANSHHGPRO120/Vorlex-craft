@@ -37,6 +37,13 @@ export class VoxelWorld {
     return 1.05;
   }
   getSpawnHeight() { return this.getGroundHeight(0,0); }
+  isSolid(x,y,z) { const b=this.getBlock(x,y,z); return !!b && b!=="water"; }
+  collidesAt(x,feetY,z) {
+    const minX=Math.floor(x-.28),maxX=Math.floor(x+.28),minZ=Math.floor(z-.28),maxZ=Math.floor(z+.28);
+    const minY=Math.floor(feetY+.08),maxY=Math.floor(feetY+1.72);
+    for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++)for(let by=minY;by<=maxY;by++)if(this.isSolid(bx,by,bz))return true;
+    return false;
+  }
 
   baseBlock(x,y,z) {
     const h=this.terrainHeight(x,z);
