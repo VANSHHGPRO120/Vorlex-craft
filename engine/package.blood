@@ -1,0 +1,7 @@
+Package {
+    name: "vorlex_engine"
+    version: "0.1.0"
+    entry: "vorlex_engine.main"
+    caps: []
+    test_caps: []
+}
