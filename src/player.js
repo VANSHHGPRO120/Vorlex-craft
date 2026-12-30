@@ -54,7 +54,10 @@ export class Player {
     this.velocity.x=d.x*speed;this.velocity.z=d.z*speed;
     if(this.keys.has("Space")&&this.onGround){this.velocity.y=7;this.onGround=false}
     this.velocity.y-=19*dt;
-    this.position.x+=this.velocity.x*dt;this.position.z+=this.velocity.z*dt;this.position.y+=this.velocity.y*dt;
+    const nextX=this.position.x+this.velocity.x*dt,nextZ=this.position.z+this.velocity.z*dt;
+    if(!this.world.collidesAt(nextX,this.position.y,this.position.z))this.position.x=nextX;else this.velocity.x=0;
+    if(!this.world.collidesAt(this.position.x,this.position.y,nextZ))this.position.z=nextZ;else this.velocity.z=0;
+    this.position.y+=this.velocity.y*dt;
     const ground=this.world.getGroundHeight(this.position.x,this.position.z);
     if(this.position.y<=ground){this.position.y=ground;this.velocity.y=0;this.onGround=true}
     if(this.position.y < -12) this.position.y=this.world.getGroundHeight(this.position.x,this.position.z);
@@ -66,6 +69,6 @@ export class Player {
     this.camera.position.copy(this.position);this.camera.rotation.set(this.pitch,this.yaw,0);
   }
   save(){return {x:this.position.x,y:this.position.y,z:this.position.z,yaw:this.yaw,pitch:this.pitch,health:this.health,hunger:this.hunger,water:this.water};}
-  load(data){if(!data)return;this.position.set(Number(data.x)||0,Number(data.y)||this.world.getSpawnHeight(),Number(data.z)||0);this.yaw=Number(data.yaw)||0;this.pitch=Number(data.pitch)||-.22;this.health=THREE.MathUtils.clamp(Number(data.health)||100,0,100);this.hunger=THREE.MathUtils.clamp(Number(data.hunger)||100,0,100);this.water=THREE.MathUtils.clamp(Number(data.water)||100,0,100);this.dead=this.health<=0;this.velocity.set(0,0,0);}
+  load(data){if(!data)return;this.position.set(Number(data.x)||0,Number(data.y)||this.world.getSpawnHeight(),Number(data.z)||0);this.yaw=Number(data.yaw)||0;this.pitch=Number(data.pitch)||-.22;this.health=THREE.MathUtils.clamp(Number.isFinite(Number(data.health))?Number(data.health):100,0,100);this.hunger=THREE.MathUtils.clamp(Number.isFinite(Number(data.hunger))?Number(data.hunger):100,0,100);this.water=THREE.MathUtils.clamp(Number.isFinite(Number(data.water))?Number(data.water):100,0,100);this.dead=this.health<=0;this.velocity.set(0,0,0);}
   respawn(){this.position.set(0,this.world.getSpawnHeight(),0);this.velocity.set(0,0,0);this.health=100;this.hunger=100;this.water=100;this.dead=false;this.yaw=0;this.pitch=-.22;}
 }
