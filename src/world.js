@@ -20,30 +20,52 @@ export class VoxelWorld {
       leaves:0x4d9852, sand:0xe0c987, planks:0xb98955,
       workbench:0x91633b, campfire:0xe68a36
     };
-    const makeTexture = (type, base) => {
-      const canvas=document.createElement("canvas"); canvas.width=canvas.height=32;
+    const makeTexture = (type, base, face="all") => {
+      const canvas=document.createElement("canvas"); canvas.width=canvas.height=64;
       const ctx=canvas.getContext("2d");
+      const rgb=n=>Math.max(0,Math.min(255,Math.round(n)));
       const r=(base>>16)&255,g=(base>>8)&255,b=base&255;
-      ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(0,0,32,32);
-      let seed=(base^type.length*7919)>>>0;
+      const grassTop=type==="grass"&&face==="top";
+      const grassSide=type==="grass"&&face==="side";
+      const dirtSide=grassSide?0x765038:base;
+      const c=grassSide?dirtSide:base,cr=(c>>16)&255,cg=(c>>8)&255,cb=c&255;
+      ctx.fillStyle=`rgb(${cr},${cg},${cb})`;ctx.fillRect(0,0,64,64);
+      let seed=(base^type.length*7919^(face.length*313))>>>0;
       const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-      for(let i=0;i<190;i++){
-        const shade=rand()>.5?1:-1, a=.035+rand()*.12;
-        ctx.fillStyle=shade>0?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
-        const size=type==="stone"?2+Math.floor(rand()*5):1+Math.floor(rand()*3);
-        ctx.fillRect(Math.floor(rand()*32),Math.floor(rand()*32),size,size);
+      if(grassTop){
+        for(let i=0;i<520;i++){const x=rand()*64,y=rand()*64;ctx.fillStyle=rand()>.48?"rgba(25,90,35,.32)":"rgba(210,235,130,.18)";ctx.fillRect(x,y,1+rand()*3,1+rand()*3)}
+      }else{
+        for(let i=0;i<430;i++){
+          const a=.035+rand()*.16,light=rand()>.5;
+          ctx.fillStyle=light?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+          const s=type==="stone"?2+Math.floor(rand()*6):1+Math.floor(rand()*4);
+          ctx.fillRect(Math.floor(rand()*64),Math.floor(rand()*64),s,s);
+        }
+      }
+      if(grassSide){
+        ctx.fillStyle="#5f9b43";ctx.fillRect(0,0,64,9);
+        for(let i=0;i<95;i++){ctx.fillStyle=rand()>.5?"#78b957":"#3e7839";ctx.fillRect(rand()*64,rand()*10,1+rand()*3,2+rand()*5)}
+        for(let i=0;i<90;i++){ctx.fillStyle="rgba(35,22,12,.25)";ctx.fillRect(rand()*64,12+rand()*52,1+rand()*3,1+rand()*3)}
+      }
+      if(type==="stone"){
+        ctx.strokeStyle="rgba(35,43,48,.28)";ctx.lineWidth=1;
+        for(let i=0;i<9;i++){let x=rand()*64,y=rand()*64;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*12-6,y+rand()*10);ctx.stroke()}
       }
       if(type==="planks"||type==="wood"){
-        ctx.strokeStyle="rgba(40,22,10,.24)";ctx.lineWidth=1;
-        for(let y=7;y<32;y+=8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(32,y);ctx.stroke()}
+        ctx.strokeStyle="rgba(40,22,10,.38)";ctx.lineWidth=2;
+        for(let y=10;y<64;y+=16){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(64,y);ctx.stroke()}
+        for(let i=0;i<14;i++){ctx.strokeStyle="rgba(255,220,160,.14)";ctx.beginPath();let x=rand()*64,y=rand()*64;ctx.moveTo(x,y);ctx.lineTo(x+rand()*15,y);ctx.stroke()}
       }
-      if(type==="grass"){ctx.fillStyle="rgba(35,95,38,.45)";ctx.fillRect(0,0,32,4)}
       const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-      tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;
+      tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapLinearFilter;tex.anisotropy=4;
       return tex;
     };
-    this.materials = Object.fromEntries(Object.entries(palette).map(([type,color]) =>
-      [type,new THREE.MeshStandardMaterial({map:makeTexture(type,color),roughness:.92})]));
+    const mat=(type,color,face="all")=>new THREE.MeshStandardMaterial({map:makeTexture(type,color,face),roughness:type==="stone"?.98:.88});
+    this.materials = Object.fromEntries(Object.entries(palette).map(([type,color]) => {
+      if(type==="grass") return [type,[mat(type,color,"side"),mat(type,color,"side"),mat(type,color,"top"),mat("dirt",palette.dirt),mat(type,color,"side"),mat(type,color,"side")]];
+      if(type==="wood") return [type,[mat(type,color),mat(type,color),mat(type,color,"top"),mat(type,color,"top"),mat(type,color),mat(type,color)]];
+      return [type,mat(type,color)];
+    }));
     this.materials.water = new THREE.MeshPhysicalMaterial({
       color:0x5bb8e8,transparent:true,opacity:.62,roughness:.22,
       metalness:.02,depthWrite:false
