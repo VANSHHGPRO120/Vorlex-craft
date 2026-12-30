@@ -16,13 +16,35 @@ export class Player {
       if(e.code==="KeyE") this.water=Math.min(100,this.water+22);
     });
     window.addEventListener("keyup",e=>this.keys.delete(e.code));
+    // Hold-to-move touch controls. Capture the pointer so a finger can drift
+    // slightly outside a button without cancelling movement mid-press.
     document.querySelectorAll("[data-move]").forEach(b=>{
-      const k=b.dataset.move,down=e=>{e.preventDefault();this.touch.add(k)},up=e=>{e.preventDefault();this.touch.delete(k)};
-      b.addEventListener("pointerdown",down);["pointerup","pointercancel","pointerleave"].forEach(t=>b.addEventListener(t,up));
+      const k=b.dataset.move;
+      b.style.touchAction="none";
+      b.addEventListener("contextmenu",e=>e.preventDefault());
+      b.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        try{b.setPointerCapture(e.pointerId)}catch{}
+        this.touch.add(k);
+      });
+      const release=e=>{e.preventDefault();this.touch.delete(k)};
+      b.addEventListener("pointerup",release);
+      b.addEventListener("pointercancel",release);
+      b.addEventListener("lostpointercapture",()=>this.touch.delete(k));
     });
     const jump=document.getElementById("jump-button");
-    jump?.addEventListener("pointerdown",e=>{e.preventDefault();this.keys.add("Space")});
-    ["pointerup","pointercancel","pointerleave"].forEach(t=>jump?.addEventListener(t,()=>this.keys.delete("Space")));
+    if(jump){
+      jump.style.touchAction="none";
+      jump.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        try{jump.setPointerCapture(e.pointerId)}catch{}
+        this.keys.add("Space");
+      });
+      const releaseJump=e=>{e.preventDefault();this.keys.delete("Space")};
+      jump.addEventListener("pointerup",releaseJump);
+      jump.addEventListener("pointercancel",releaseJump);
+      jump.addEventListener("lostpointercapture",()=>this.keys.delete("Space"));
+    }
     let last=null;
     window.addEventListener("pointerdown",e=>{
       if(e.target.closest("button") || e.pointerType==="mouse" || e.clientX<innerWidth*.42)return;
