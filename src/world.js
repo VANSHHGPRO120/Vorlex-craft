@@ -125,7 +125,9 @@ export class VoxelWorld {
     if(!hit) return false;
     const p=hit.place;
     if(p.y<0 || p.y>40 || this.getBlock(p.x,p.y,p.z)) return false;
-    this.setBlock(p.x,p.y,p.z,type);return true;
+    if(type==="water") { this.water.set(key(p.x,p.y,p.z),"water"); this.rebuildAt(p.x,p.z); }
+    else this.setBlock(p.x,p.y,p.z,type);
+    return true;
   }
   save() { return {edits:[...this.edits],water:[...this.water]}; }
   load(data) {
