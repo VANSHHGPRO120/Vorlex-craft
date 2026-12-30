@@ -34,9 +34,11 @@ The source package is in `engine/`.
 Install Blood using the official instructions at https://blood-lang.org, then try:
 
 ```bash
+cd engine
 blood check
 blood test
-blood build vorlex_engine.main --target wasm32-unknown-unknown --emit cdylib -o public/engine/vorlex.wasm
+mkdir -p ../public/engine
+blood build vorlex_engine.main --target wasm32-unknown-unknown --emit cdylib -o ../public/engine/vorlex.wasm
 ```
 
 The browser bridge looks for `public/engine/vorlex.wasm`. If the file is absent or fails to instantiate, Vorlex automatically uses the JS terrain fallback.
