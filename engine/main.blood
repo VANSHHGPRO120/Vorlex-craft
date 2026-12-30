@@ -1,0 +1,17 @@
+namespace vorlex_engine
+
+/// Deterministic starter terrain height for a world column.
+/// The JS side supplies world coordinates and uses this export when WASM is available.
+@export("vorlex_terrain_height")
+pub fn terrain_height(x: i32, z: i32) -> i32 {
+    let ax = if x < 0 { -x } else { x }
+    let az = if z < 0 { -z } else { z }
+    5 + ((ax * 17 + az * 31) % 5)
+}
+
+test "terrain height stays inside starter bounds" {
+    assert terrain_height(0, 0) >= 5
+    assert terrain_height(0, 0) <= 9
+    assert terrain_height(11, 23) >= 5
+    assert terrain_height(11, 23) <= 9
+}
