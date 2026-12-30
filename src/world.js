@@ -20,6 +20,11 @@ export class VoxelWorld {
       dirt: new THREE.MeshLambertMaterial({color:0x806044}),
       stone: new THREE.MeshLambertMaterial({color:0x858b91}),
       wood: new THREE.MeshLambertMaterial({color:0x987044}),
+      leaves: new THREE.MeshLambertMaterial({color:0x4f8c50}),
+      sand: new THREE.MeshLambertMaterial({color:0xd8c27a}),
+      planks: new THREE.MeshLambertMaterial({color:0xb88950}),
+      workbench: new THREE.MeshLambertMaterial({color:0x8a5c35}),
+      campfire: new THREE.MeshLambertMaterial({color:0xe68a36}),
       water: new THREE.MeshLambertMaterial({color:0x398fca,transparent:true,opacity:.68})
     };
     this.dummy = new THREE.Object3D();
@@ -63,7 +68,7 @@ export class VoxelWorld {
       const old=this.chunks.get(id);
       old.forEach(m=>{this.scene.remove(m);m.dispose?.();});
     }
-    const positions={grass:[],dirt:[],stone:[],wood:[],water:[]};
+    const positions={grass:[],dirt:[],stone:[],wood:[],leaves:[],sand:[],planks:[],workbench:[],campfire:[],water:[]};
     for(let x=cx*SIZE;x<(cx+1)*SIZE;x++) for(let z=cz*SIZE;z<(cz+1)*SIZE;z++) {
       const h=this.terrainHeight(x,z);
       for(let y=0;y<h;y++) {
