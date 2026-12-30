@@ -30,7 +30,7 @@ async function start(){
  renderInventory();renderRecipes();
  function selectedItem(){return inventory.slots[inventory.selected]||"dirt"}
  function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({version:3,world:world.save(),player:player.save(),inventory:inventory.save(),drops:drops.save()}));return true}catch(e){console.warn("Save failed",e);return false}}
- function interact(place){if(paused||craftOpen||player.dead)return;const hit=world.raycast(camera);if(!hit)return;if(place){const item=selectedItem();const block=["dirt","wood","stone","sand","leaves"].includes(item)?item:"dirt";if(inventory.take(block)&&!world.placeBlock(hit,block))inventory.add(block);else sound(330)}else{const type=world.breakBlock(hit);if(type){const drop=type==="grass"?"dirt":type;if(drop) drops.spawn(drop,hit.x,hit.y,hit.z);sound(160);renderInventory()}}}
+ function interact(place){if(paused||craftOpen||player.dead)return;const hit=world.raycast(camera);if(!hit)return;if(place){const item=selectedItem();const block=["dirt","wood","stone","sand","leaves","planks","workbench","campfire"].includes(item)?item:"dirt";if(inventory.take(block)&&!world.placeBlock(hit,block))inventory.add(block);else sound(330)}else{const type=world.breakBlock(hit);if(type){const drop=type==="grass"?"dirt":type;if(drop) drops.spawn(drop,hit.x,hit.y,hit.z);sound(160);renderInventory()}}}
  renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
  renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===2)interact(true);else if(e.pointerType==="mouse"&&e.button===0)interact(false)});
  $("break-button")?.addEventListener("click",()=>interact(false));$("place-button")?.addEventListener("click",()=>interact(true));
