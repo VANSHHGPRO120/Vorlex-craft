@@ -1,77 +1,42 @@
 # Vorlex Craft
 
-An original browser-based voxel survival prototype using **Three.js + JavaScript**, with a **Blood → WebAssembly** simulation module.
+An original browser voxel-survival prototype built with Three.js + JavaScript and a Blood-to-WebAssembly simulation bridge.
 
-> Blood is early pre-alpha. The game therefore includes a JavaScript fallback so the playable prototype does not depend on a successful Blood/WASM build.
+## Current gameplay milestone
+- Camera-relative keyboard and mobile touch movement, jumping and sprinting.
+- Procedurally generated terrain streamed in 16×16 chunks around the player. Only nearby chunks stay rendered.
+- Block breaking (left click / BREAK) and placing dirt (right click / PLACE).
+- Local world save/load using browser localStorage, with periodic autosave.
+- Simple roaming creature entities.
+- Experimental water-flow simulation.
+- Health, hunger and hydration meters; hunger/water depletion can reduce health.
+- Blood WASM terrain-height export with JavaScript fallback.
 
-## Current milestone
-
-- Three.js 3D scene with lighting, fog and a voxel terrain prototype.
-- Keyboard and touch movement controls.
-- Basic player movement, jumping and terrain collision.
-- Health, hunger and hydration HUD.
-- Blood engine source and a JavaScript fallback for terrain-height calculations.
-- A small fixed starter area. Chunk streaming, persistence, mobs, fluids and full survival gameplay are later milestones.
-
-## Run locally
-
-This is an ES-module web app. Serve the repository with any static HTTP server; do not open `index.html` as a `file://` URL.
-
-For example, with Python installed:
-
+## Run
+Serve the repository with a static HTTP server (do not use file://):
 ```bash
 python -m http.server 8000
 ```
-
-Then open `http://localhost:8000`.
-
-Three.js is loaded from the jsDelivr CDN using an import map in `index.html`, so an internet connection is required.
-
-## Blood engine
-
-The source package is in `engine/`.
-
-Install Blood using the official instructions at https://blood-lang.org, then try:
-
-```bash
-cd engine
-blood check
-blood test
-mkdir -p ../public/engine
-blood build vorlex_engine.main --target wasm32-unknown-unknown --emit cdylib -o ../public/engine/vorlex.wasm
-```
-
-The browser bridge looks for `public/engine/vorlex.wasm`. If the file is absent or fails to instantiate, Vorlex automatically uses the JS terrain fallback.
-
-**Important:** Blood is pre-alpha and its compiler/toolchain can change before 1.0. The WASM build command and ABI should be verified against the installed Blood release before treating the module as production-ready.
+Open http://localhost:8000. Three.js currently loads from jsDelivr, so an internet connection is needed.
 
 ## Controls
+- WASD / arrow keys: move
+- Space: jump
+- Shift: sprint
+- Left click / BREAK: break targeted block
+- Right click / PLACE: place dirt on the targeted face
+- E: drink (prototype hydration refill)
+- Drag right side on touch: look around
+- Touch D-pad / JUMP / BREAK / PLACE: mobile controls
 
-- **W / A / S / D** or arrow keys: move
-- **Space**: jump
-- **Shift**: move faster
-- **Touch buttons**: move and jump on mobile
-- Drag on the right side of the screen: rotate camera
+## Blood
+Blood source is in engine/. Install Blood using https://blood-lang.org. The browser bridge tries public/engine/vorlex.wasm and safely falls back to JS if unavailable. Blood is pre-alpha; validate the installed compiler's current WASM target and export ABI before relying on it.
 
-## Project structure
+## Known prototype limitations
+This is a playable foundation, not a finished survival game. Chunk terrain is procedural and streamed, but terrain edits and water simulation are currently local to the browser session. Save data is local to one browser/device, not an online account or cloud sync. Mobs are simple roaming prototypes with no combat or advanced AI. Water flow is intentionally capped to a small number of updates per tick. Collision is terrain-height based rather than full voxel collision. Test on target devices before release.
 
-```
-engine/             Blood simulation package
-src/                Browser game modules
-public/engine/      Optional compiled Blood WebAssembly module
-index.html          App shell
-styles.css          Responsive HUD and touch controls
-```
-
-## Roadmap
-
-1. Validate Blood/WASM ABI on the current Blood release.
-2. Move deterministic terrain and block simulation into Blood.
-3. Add streamed chunks with a bounded render distance.
-4. Add block breaking/placement, inventory and world persistence.
-5. Add mobs and complete survival systems.
-6. Profile on Android and desktop; tune chunk budgets and draw calls.
-
-## License
-
-MIT
+## Project layout
+- engine/: Blood source
+- src/: Three.js world, player and bridge
+- public/engine/: optional compiled WASM
+- .github/workflows/pages.yml: GitHub Pages deployment workflow
