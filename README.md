@@ -6,7 +6,10 @@ An original browser voxel-survival prototype built with Three.js + JavaScript an
 - Camera-relative keyboard and mobile touch movement, jumping and sprinting.
 - Procedurally generated terrain streamed in 16×16 chunks around the player. Only nearby chunks stay rendered.
 - Block breaking (left click / BREAK), placing dirt (right click / PLACE), and placing water sources (WATER).
-- Local world save/load using browser localStorage, with periodic autosave.
+- World edits and player position/stats saved locally using browser localStorage, with periodic autosave.
+- Pause/resume menu and respawn flow.
+- Basic day/night lighting cycle.
+- Roaming creatures can approach and damage the player.
 - Simple roaming creature entities.
 - Experimental water-flow simulation.
 - Health, hunger and hydration meters; hunger/water depletion can reduce health.
@@ -26,6 +29,8 @@ Open http://localhost:8000. Three.js currently loads from jsDelivr, so an intern
 - Left click / BREAK: break targeted block
 - Right click / PLACE: place dirt on the targeted face
 - E: drink (prototype hydration refill)
+- Escape: pause/resume
+- SAVE / LOAD: save or restore the local world and player state
 - WATER: place a water source; nearby water cells spread downward and sideways on a capped simulation tick.
 - Drag right side on touch: look around
 - Touch D-pad / JUMP / BREAK / PLACE: mobile controls
