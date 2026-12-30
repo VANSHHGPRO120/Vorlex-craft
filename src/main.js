@@ -68,7 +68,7 @@ async function start(){
  loading.classList.add("hidden");hud.classList.remove("hidden");$("crosshair").classList.remove("hidden");$("hint").classList.remove("hidden");$("touch-controls").classList.remove("hidden");
  const clock=new THREE.Clock();let frames=0;
  function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(paused||craftOpen){renderer.render(scene,camera);return}
- player.update(dt);if(player.dead){$("death-menu").classList.remove("hidden");document.exitPointerLock?.()}
+ sky.position.copy(camera.position);player.update(dt);if(player.dead){$("death-menu").classList.remove("hidden");document.exitPointerLock?.()}
  world.updateAround(player.position.x,player.position.z);worldTime+=dt;const day=(Math.sin(worldTime*.025)+1)/2;sun.intensity=.35+day*2.0;hemi.intensity=.75+day*.85;sunDisc.material.color.setHex(day>.25?0xffe6ad:0x9ab8e8);sunDisc.visible=day>.08;sunDisc.position.set(-18,28,12).normalize().multiplyScalar(105);clouds.children.forEach(c=>{c.position.x+=c.userData.speed*dt;if(c.position.x>65)c.position.x=-65});scene.fog.color.setRGB(.22+.45*day,.31+.48*day,.4+.48*day);scene.background.copy(scene.fog.color);
  fluidTimer+=dt;saveTimer+=dt;mobTimer+=dt;if(fluidTimer>1.2){world.tickFluids();fluidTimer=0}if(saveTimer>15){saveGame();saveTimer=0}
  drops.update(dt,{x:player.position.x,y:player.position.y,z:player.position.z},inventory);
