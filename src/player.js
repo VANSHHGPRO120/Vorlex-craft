@@ -42,7 +42,7 @@ export class Player {
 
     let last = null;
     window.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse") return;
+      if (e.pointerType === "mouse" || e.target.closest("button")) return;
       if (e.clientX < window.innerWidth * 0.45) return;
       last = { x: e.clientX, y: e.clientY };
     });
