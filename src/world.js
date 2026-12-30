@@ -15,18 +15,39 @@ export class VoxelWorld {
     this.edits = new Map();
     this.water = new Map();
     this.geometry = new THREE.BoxGeometry(1,1,1);
-    this.materials = {
-      grass: new THREE.MeshLambertMaterial({color:0x75ad62}),
-      dirt: new THREE.MeshLambertMaterial({color:0x806044}),
-      stone: new THREE.MeshLambertMaterial({color:0x858b91}),
-      wood: new THREE.MeshLambertMaterial({color:0x987044}),
-      leaves: new THREE.MeshLambertMaterial({color:0x4f8c50}),
-      sand: new THREE.MeshLambertMaterial({color:0xd8c27a}),
-      planks: new THREE.MeshLambertMaterial({color:0xb88950}),
-      workbench: new THREE.MeshLambertMaterial({color:0x8a5c35}),
-      campfire: new THREE.MeshLambertMaterial({color:0xe68a36}),
-      water: new THREE.MeshLambertMaterial({color:0x398fca,transparent:true,opacity:.68})
+    const palette = {
+      grass:0x79ad55, dirt:0x8a6244, stone:0x92999f, wood:0x9a7048,
+      leaves:0x4d9852, sand:0xe0c987, planks:0xb98955,
+      workbench:0x91633b, campfire:0xe68a36
     };
+    const makeTexture = (type, base) => {
+      const canvas=document.createElement("canvas"); canvas.width=canvas.height=32;
+      const ctx=canvas.getContext("2d");
+      const r=(base>>16)&255,g=(base>>8)&255,b=base&255;
+      ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(0,0,32,32);
+      let seed=(base^type.length*7919)>>>0;
+      const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+      for(let i=0;i<190;i++){
+        const shade=rand()>.5?1:-1, a=.035+rand()*.12;
+        ctx.fillStyle=shade>0?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+        const size=type==="stone"?2+Math.floor(rand()*5):1+Math.floor(rand()*3);
+        ctx.fillRect(Math.floor(rand()*32),Math.floor(rand()*32),size,size);
+      }
+      if(type==="planks"||type==="wood"){
+        ctx.strokeStyle="rgba(40,22,10,.24)";ctx.lineWidth=1;
+        for(let y=7;y<32;y+=8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(32,y);ctx.stroke()}
+      }
+      if(type==="grass"){ctx.fillStyle="rgba(35,95,38,.45)";ctx.fillRect(0,0,32,4)}
+      const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+      tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;
+      return tex;
+    };
+    this.materials = Object.fromEntries(Object.entries(palette).map(([type,color]) =>
+      [type,new THREE.MeshStandardMaterial({map:makeTexture(type,color),roughness:.92})]));
+    this.materials.water = new THREE.MeshPhysicalMaterial({
+      color:0x5bb8e8,transparent:true,opacity:.62,roughness:.22,
+      metalness:.02,depthWrite:false
+    });
     this.dummy = new THREE.Object3D();
   }
 
@@ -102,6 +123,7 @@ export class VoxelWorld {
       });
       mesh.instanceMatrix.needsUpdate=true;
       mesh.computeBoundingSphere();
+      mesh.castShadow=true;mesh.receiveShadow=true;
       this.scene.add(mesh);meshes.push(mesh);
     }
     this.chunks.set(id,meshes);
