@@ -1,9 +1,9 @@
 {
   "name": "vorlex-craft",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/main.js && node --check src/world.js && node --check src/player.js && node --check src/blood-bridge.js"
+    "check": "node --check src/main.js && node --check src/world.js && node --check src/player.js && node --check src/survival.js && node --check src/blood-bridge.js"
   }
 }
