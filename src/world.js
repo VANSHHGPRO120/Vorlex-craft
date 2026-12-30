@@ -27,13 +27,9 @@ export class VoxelWorld {
 
   terrainHeight(x,z) { return Math.max(3, Math.min(10, this.simulation.terrainHeight(x,z))); }
   getGroundHeight(x,z) {
-    let top = this.terrainHeight(Math.round(x),Math.round(z))-1;
-    for (const [k,v] of this.edits) {
-      const [bx,by,bz] = k.split(",").map(Number);
-      if (bx===Math.round(x) && bz===Math.round(z) && v===null) top=Math.min(top,by-1);
-      else if (bx===Math.round(x) && bz===Math.round(z) && v!==null) top=Math.max(top,by);
-    }
-    return top + 1.05;
+    const bx=Math.round(x), bz=Math.round(z);
+    for(let y=40;y>=0;y--) if(this.getBlock(bx,y,bz)) return y+1.05;
+    return 1.05;
   }
   getSpawnHeight() { return this.getGroundHeight(0,0); }
 
@@ -74,6 +70,11 @@ export class VoxelWorld {
         const type=this.getBlock(x,y,z);
         if(type && positions[type]) positions[type].push([x,y,z]);
       }
+    }
+    for(const [k,v] of this.edits) {
+      if(!v) continue;
+      const [x,y,z]=k.split(",").map(Number);
+      if(y>=this.terrainHeight(x,z) && floorDiv(x)===cx && floorDiv(z)===cz && positions[v]) positions[v].push([x,y,z]);
     }
     for(const [k,v] of this.water) {
       const [x,y,z]=k.split(",").map(Number);
